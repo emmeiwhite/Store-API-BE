@@ -33,5 +33,26 @@ searchWithDebounce('Learn js')
 // Agar user ki typing mai aik second ka delay aata hai, toh hi ham call karain gai
 
 function debounce(fn, delay) {
-  return () => {}
+  let timerID
+  return (...args) => {
+    // think of ...args as input, As long as the input is coming, we clearTimeout, but in case no input is key-pressed by the user(for certain amount of time ---more than delayed time, we set new timer and call the method)
+
+    clearTimeout(timerID)
+    timerID = setTimeout(() => {
+      //   call fxn with the given ars
+      fn(...args)
+    }, delay)
+  }
 }
+
+/* ---
+function debounce(fn, delay) {
+  let timerID
+  return (...args) => {
+    clearTimeout(timerID)
+    timerID = setTimeout(() => {
+      fn(...args)
+    }, delay)
+  }
+}
+--- */

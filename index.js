@@ -19,11 +19,19 @@ app.use(cors())
 app.use(express.json())
 app.use(morgan('dev'))
 
+app.get('/', (req, res) => {
+  res.send(`<div>
+      <h1>Store API</h1>
+       <a href="/api/v1/products">Products</a>
+    </div>`)
+})
+
 // error and not-found cases
 app.use(notFound)
 app.use(errorHandler)
 // Server Start
-const PORT = 3000 | process.env.PORT
+const PORT = process.env.PORT || 3000
+
 app.listen(PORT, () => {
   console.log(`listening on PORT ${PORT}`)
 })
