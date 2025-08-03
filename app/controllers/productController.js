@@ -7,7 +7,7 @@ export const getAllProductsStatic = async (req, res) => {
 
 // Filtering: req.query object receives query-string parameters
 export const getAllProducts = async (req, res) => {
-  const { featured } = req.query
+  const { featured, company } = req.query
 
   const queryObject = {}
 
@@ -15,6 +15,10 @@ export const getAllProducts = async (req, res) => {
     // can be 'true', 'false' or simply undefined
     queryObject.featured = featured === 'true' ? true : false
     console.log(queryObject)
+  }
+
+  if (company) {
+    queryObject.company = company
   }
 
   const products = await Product.find(queryObject)
