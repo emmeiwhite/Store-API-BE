@@ -1,37 +1,36 @@
 import mongoose from 'mongoose'
 
-const productSchema = new mongoose.Schema(
-  {
-    name: {
-      type: String,
-      required: [true, 'Product name is required'],
-      trim: true
-    },
-    price: {
-      type: Number,
-      required: [true, 'Product price is required'],
-      default: 0
-    },
-    company: {
-      type: String,
-      enum: {
-        values: ['Apple', 'Samsung', 'Sony', 'Dell', 'HP', 'Lenovo'],
-        message: '{VALUE} is not supported'
-      }
-    },
-    featured: {
-      type: Boolean,
-      default: false
-    },
-    rating: {
-      type: Number,
-      default: 4.5
+const productSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: [true, 'Product name must be provided'],
+    trim: true
+  },
+  price: {
+    type: Number,
+    required: [true, 'Product price must be provided'],
+    default: 0
+  },
+  company: {
+    type: String,
+    enum: {
+      values: ['ikea', 'liddy', 'caressa', 'marcos'],
+      message: '{VALUE} is not supported' // custom error message
     }
   },
-  {
-    timestamps: true // Adds createdAt and updatedAt fields
+  featured: {
+    type: Boolean,
+    default: false
+  },
+  rating: {
+    type: Number,
+    default: 4.5
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now()
   }
-)
+})
 
 const Product = mongoose.model('Product', productSchema)
 
