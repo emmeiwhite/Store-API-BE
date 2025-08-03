@@ -5,6 +5,7 @@ import morgan from 'morgan'
 import connectDB from './app/db/dbConnect.js'
 import notFound from './app/middlewares/not-found.js'
 import errorHandler from './app/middlewares/error-handler.js'
+import productRouter from './app/routes/productRouter.js'
 
 // Load env vars
 dotenv.config()
@@ -26,6 +27,7 @@ app.get('/', (req, res) => {
     </div>`)
 })
 
+app.use('/api/v1/products', productRouter)
 // error and not-found cases
 app.use(notFound)
 app.use(errorHandler)

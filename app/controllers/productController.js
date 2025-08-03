@@ -1,14 +1,9 @@
-import Product from '../model/Product'
+import Product from '../model/Product.js'
 
-/** 1. getAllProduts GET /api/v1/products */
-export const getAllProducts = async (req, res, next) => {
-  try {
-    const products = await Product.find()
-    res.status(200).json({
-      success: true,
-      data: products
-    })
-  } catch (error) {
-    next(error)
-  }
+export const getAllProductsStatic = async (req, res) => {
+  res.status(200).json({ msg: 'Products static testing route' })
+}
+
+export const getAllProducts = async (req, res) => {
+  res.status(200).json({ msg: 'Products route' })
 }
