@@ -42,7 +42,20 @@ export const getAllProducts = async (req, res) => {
     result = result.select(fieldsList)
   }
 
-  console.log(queryObject)
+  /** --- Pagination logic: based on which page to access when each page has a limit set, and how many to skip:
+   * page: which page user wants to access
+   * limit: products per page
+   * skip: products to be skipped from the first element until the skip value
+   *  --- */
+
+  const page = Number(req.params.page) || 1
+  const limit = Number(req.params.limit) || 10
+  const skipProducts = (page - 1) * limit
+  // Assume user wants to access 3nd page, and per page max-limit is 10 products, which means 20 products have to be skipped. (3-1)*10 = 20 (20 products skipped)
+
+  // concatenate
+
+  result.skip(skipProducts).limit(limit)
   const products = await result
 
   res.status(200).json({ success: true, data: products, total: products.length })
