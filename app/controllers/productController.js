@@ -10,7 +10,7 @@ export const getAllProductsStatic = async (req, res) => {
 
 // Filtering: req.query object receives query-string parameters
 export const getAllProducts = async (req, res) => {
-  const { featured, company, name, sort, fields } = req.query
+  const { featured, company, name, sort, fields, numericFilters } = req.query
 
   const queryObject = {}
 
@@ -26,6 +26,30 @@ export const getAllProducts = async (req, res) => {
 
   if (name) {
     queryObject.name = { $regex: name, $options: 'i' }
+  }
+
+  // ✅ Numeric Filters
+  if (numericFilters) {
+    const operatorMap = {
+      '>': '$gt',
+      '>=': '$gte',
+      '=': '$eq',
+      '<': '$lt',
+      '<=': '$lte'
+    }
+
+    const regEx = /\b(<|>|>=|=|<|<=)\b/g
+
+    let filters = numericFilters.replace(regEx, match => `-${operatorMap[match]}-`)
+
+    const options = ['price', 'rating']
+
+    filters.split(',').forEach(item => {
+      const [field, operator, value] = item.split('-')
+      if (options.includes(field)) {
+        queryObject[field] = { [operator]: Number(value) }
+      }
+    })
   }
 
   let result = Product.find(queryObject)
@@ -44,18 +68,10 @@ export const getAllProducts = async (req, res) => {
     result = result.select(fieldsList)
   }
 
-  /** --- Pagination logic: based on which page to access when each page has a limit set, and how many to skip:
-   * page: which page user wants to access
-   * limit: products per page
-   * skip: products to be skipped from the first element until the skip value
-   *  --- */
-
+  // Pagination
   const page = Number(req.query.page) || 1
   const limit = Number(req.query.limit) || 10
   const skipProducts = (page - 1) * limit
-  // Assume user wants to access 3nd page, and per page max-limit is 10 products, which means 20 products have to be skipped. (3-1)*10 = 20 (20 products skipped)
-
-  // concatenate
 
   result.skip(skipProducts).limit(limit)
   const products = await result
