@@ -1,18 +1,26 @@
-import express from 'express'
+import mongoose from 'mongoose'
 import dotenv from 'dotenv'
-import connectDB from './app/db/dbConnect.js'
 import Product from './app/model/Product.js'
 import fs from 'fs'
 
 dotenv.config()
 
-const app = express()
-
 const jsonProducts = JSON.parse(fs.readFileSync('./products.json', 'utf-8'))
 
-// Server Start
-const PORT = process.env.PORT || 3000
+// Now we simple want to connect to the Database and use the Model to populate data, run this file with node once, node populate
 
-app.listen(PORT, () => {
-  console.log(`listening on PORT ${PORT}`)
-})
+async function connectDB() {
+  try {
+    const conn = await mongoose.connect(process.env.MONGO_URI)
+    console.log(`MongoDB Connected: ${conn.connection.host}`)
+    await Product.deleteMany()
+    await Product.create(jsonProducts)
+    console.log('Success!!!')
+    process.exit(0) // means everything went well
+  } catch (error) {
+    console.error('MongoDB connection failed:', error.message)
+    process.exit(1) // exit with failureS
+  }
+}
+
+connectDB()
