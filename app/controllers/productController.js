@@ -1,9 +1,12 @@
 import Product from '../model/Product.js'
 
 export const getAllProductsStatic = async (req, res) => {
-  res.status(200).json({ msg: 'Products static testing route' })
+  const products = await Product.find({ featured: true })
+  res.status(200).json({ success: true, data: products, total: products.length })
 }
 
+// Filtering: req.query object receives query-string parameters
 export const getAllProducts = async (req, res) => {
-  res.status(200).json({ msg: 'Products route' })
+  const products = await Product.find(req.query)
+  res.status(200).json({ success: true, data: products, total: products.length })
 }
