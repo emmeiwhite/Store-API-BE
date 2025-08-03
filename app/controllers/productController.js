@@ -7,7 +7,7 @@ export const getAllProductsStatic = async (req, res) => {
 
 // Filtering: req.query object receives query-string parameters
 export const getAllProducts = async (req, res) => {
-  const { featured, company, name } = req.query
+  const { featured, company, name, sort } = req.query
 
   const queryObject = {}
 
@@ -25,7 +25,17 @@ export const getAllProducts = async (req, res) => {
     queryObject.name = { $regex: name, $options: 'i' }
   }
 
+  let result = Product.find(queryObject)
+
+  if (sort) {
+    let sortList = sort.split(',').join(' ')
+    result = result.sort(sortList)
+  } else {
+    result.sort('createdAt')
+  }
+
   console.log(queryObject)
-  const products = await Product.find(queryObject)
+  const products = await result
+
   res.status(200).json({ success: true, data: products, total: products.length })
 }
